@@ -1,8 +1,12 @@
 @php
     $user = auth()->user();
+    $role = $user?->role;
     $curRoute = request()->route()?->getName() ?? '';
-    $navGroups = [
-        [
+
+    $navGroups = [];
+
+    if (in_array($role, ['director', 'admin'], true)) {
+        $navGroups[] = [
             'label' => \App\Services\LocaleService::translate('director_section'),
             'items' => [
                 ['route' => 'admin.dashboard', 'label' => \App\Services\LocaleService::translate('nav.overview'), 'icon' => 'M3 11l9-7 9 7v9H3z'],
@@ -14,26 +18,46 @@
                 ['route' => 'admin.users', 'label' => \App\Services\LocaleService::translate('nav.users', 'Foydalanuvchilar'), 'icon' => 'M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M8.5 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M20 8v6M23 11h-6'],
                 ['route' => 'admin.audit', 'label' => \App\Services\LocaleService::translate('nav.audit'), 'icon' => 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z'],
             ],
-        ],
-        [
+        ];
+        $navGroups[] = [
+            'label' => 'AI · Do\'kon · Dizayn',
+            'items' => [
+                ['route' => 'ai.studio', 'label' => \App\Services\LocaleService::translate('nav.ai_studio'), 'icon' => 'M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z'],
+                ['route' => 'gamification.index', 'label' => \App\Services\LocaleService::translate('nav.gamification'), 'icon' => 'M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z'],
+                ['route' => 'mobile.designs', 'label' => \App\Services\LocaleService::translate('nav.mobile_designs'), 'icon' => 'M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm5 16h.01'],
+            ],
+        ];
+    } elseif ($role === 'teacher') {
+        $navGroups[] = [
             'label' => \App\Services\LocaleService::translate('teacher_section'),
             'items' => [
                 ['route' => 'teacher.attendance', 'label' => \App\Services\LocaleService::translate('nav.teacher_attendance'), 'icon' => 'M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11'],
                 ['route' => 'teacher.gradebook', 'label' => \App\Services\LocaleService::translate('nav.teacher_gradebook'), 'icon' => 'M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 4.5A2.5 2.5 0 0 1 6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5z'],
                 ['route' => 'teacher.homework', 'label' => \App\Services\LocaleService::translate('nav.teacher_homework'), 'icon' => 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h5'],
                 ['route' => 'teacher.communication', 'label' => \App\Services\LocaleService::translate('nav.teacher_behavior'), 'icon' => 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'],
-            ],
-        ],
-        [
-            'label' => \App\Services\LocaleService::translate('ai_portal_section'),
-            'items' => [
                 ['route' => 'ai.studio', 'label' => \App\Services\LocaleService::translate('nav.ai_studio'), 'icon' => 'M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z'],
-                ['route' => 'portal.index', 'label' => \App\Services\LocaleService::translate('nav.portal'), 'icon' => 'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 7a4 4 0 1 0 0-8 4 4 0 0 0 0 8M23 21v-2a4 4 0 0 0-3-3.87'],
+                ['route' => 'gamification.index', 'label' => \App\Services\LocaleService::translate('nav.gamification'), 'icon' => 'M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z'],
+            ],
+        ];
+    } elseif (in_array($role, ['parent', 'student'], true)) {
+        $navGroups[] = [
+            'label' => $role === 'parent' ? 'Ota-ona Kabineti' : 'O\'quvchi Kabineti',
+            'items' => [
+                ['route' => 'portal.index', 'label' => \App\Services\LocaleService::translate('nav.portal'), 'icon' => 'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 7a4 4 0 1 0 0-8 4 4 0 0 0 0 8'],
                 ['route' => 'gamification.index', 'label' => \App\Services\LocaleService::translate('nav.gamification'), 'icon' => 'M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z'],
                 ['route' => 'mobile.designs', 'label' => \App\Services\LocaleService::translate('nav.mobile_designs'), 'icon' => 'M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm5 16h.01'],
             ],
-        ],
-    ];
+        ];
+    } else {
+        $navGroups[] = [
+            'label' => 'Prime Scholar',
+            'items' => [
+                ['route' => 'landing', 'label' => 'Bosh sahifa', 'icon' => 'M3 11l9-7 9 7v9H3z'],
+                ['route' => 'mobile.designs', 'label' => \App\Services\LocaleService::translate('nav.mobile_designs'), 'icon' => 'M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm5 16h.01'],
+                ['route' => 'login', 'label' => 'Kirish', 'icon' => 'M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3'],
+            ],
+        ];
+    }
 @endphp
 
 <div class="flex flex-col h-full">
@@ -46,7 +70,7 @@
             </div>
             <div>
                 <div class="text-[16px] font-extrabold tracking-tight text-ink leading-tight">Prime Scholar</div>
-                <div class="text-[11px] font-bold text-indigoBrand uppercase tracking-wider">Enterprise OS</div>
+                <div class="text-[11px] font-bold text-indigoBrand uppercase tracking-wider">{{ $role ? ucfirst($role) . ' Panel' : 'Enterprise OS' }}</div>
             </div>
         </a>
         @if(!empty($isDrawer))
@@ -79,18 +103,17 @@
         @endforeach
     </nav>
 
-    <div class="p-4 border-t border-line bg-canvas/60">
-        <div class="text-[11px] font-bold text-ink-muted uppercase tracking-wider mb-2">Tezkor rol almashish (Demo)</div>
-        <div class="grid grid-cols-2 gap-1.5">
-            @foreach(['director' => 'Direktor', 'teacher' => 'O\'qituvchi', 'parent' => 'Ota-ona', 'student' => 'O\'quvchi'] as $rKey => $rLabel)
-                <form method="POST" action="{{ route('demo.switch-role') }}">
+    @if($user)
+        <div class="p-4 border-t border-line bg-canvas/60 space-y-2">
+            <div class="text-xs font-extrabold text-ink truncate">{{ $user->name }}</div>
+            <div class="text-[11px] text-ink-muted truncate">{{ $user->email }}</div>
+            <div class="flex items-center justify-between pt-1">
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigoBrand-soft text-indigoBrand-dark uppercase">{{ $user->role }}</span>
+                <form method="POST" action="{{ route('logout') }}">
                     @csrf
-                    <input type="hidden" name="role" value="{{ $rKey }}">
-                    <button type="submit" class="w-full text-xs font-bold py-1.5 px-2 rounded-lg border transition {{ ($user?->role === $rKey) ? 'bg-indigoBrand text-white border-indigoBrand' : 'bg-white text-ink border-line hover:border-indigoBrand/40' }}">
-                        {{ $rLabel }}
-                    </button>
+                    <button type="submit" class="text-xs font-bold text-red-600 hover:underline">@pst('logout')</button>
                 </form>
-            @endforeach
+            </div>
         </div>
-    </div>
+    @endif
 </div>

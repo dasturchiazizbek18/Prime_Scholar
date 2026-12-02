@@ -58,17 +58,19 @@
                 </div>
 
                 <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
-                    <!-- Multi-Branch Switcher -->
-                    <form method="POST" action="{{ route('branch.switch') }}" class="hidden md:block">
-                        @csrf
-                        <select name="branch_id" onchange="this.form.submit()" aria-label="Filialni tanlash"
-                                class="text-xs font-bold bg-canvas border border-line rounded-full py-1.5 pl-3.5 pr-8 text-ink focus:border-indigoBrand focus:ring-0">
-                            <option value="">@pst('all_branches')</option>
-                            @foreach($branchesList as $br)
-                                <option value="{{ $br->id }}" @selected((string)$selectedBranchId === (string)$br->id)>{{ $br->name }}</option>
-                            @endforeach
-                        </select>
-                    </form>
+                    <!-- Multi-Branch Switcher (Director & Admin only) -->
+                    @if($user && in_array($user->role, ['director', 'admin'], true))
+                        <form method="POST" action="{{ route('branch.switch') }}" class="hidden md:block">
+                            @csrf
+                            <select name="branch_id" onchange="this.form.submit()" aria-label="Filialni tanlash"
+                                    class="text-xs font-bold bg-canvas border border-line rounded-full py-1.5 pl-3.5 pr-8 text-ink focus:border-indigoBrand focus:ring-0">
+                                <option value="">@pst('all_branches')</option>
+                                @foreach($branchesList as $br)
+                                    <option value="{{ $br->id }}" @selected((string)$selectedBranchId === (string)$br->id)>{{ $br->name }}</option>
+                                @endforeach
+                            </select>
+                        </form>
+                    @endif
 
                     <!-- Install PWA Button (hidden until Web Install API or beforeinstallprompt is available) -->
                     <button type="button" data-install-app hidden
@@ -155,13 +157,32 @@
 <!-- D2-Mobile Exact Indigo Bottom Navigation Bar (Phones & Small Tablets) -->
 <nav aria-label="Mobil pastki navigatsiya" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-line px-2 py-2 pb-[max(0.6rem,env(safe-area-inset-bottom))] flex justify-around items-center no-print">
     @php
-        $bottomTabs = [
-            ['route' => 'admin.dashboard', 'label' => 'Bosh', 'icon' => 'M3 11l9-7 9 7v9H3z'],
-            ['route' => 'admin.billing', 'label' => 'Moliya', 'icon' => 'M3 6h18v12H3zM3 10h18M7 15h3'],
-            ['route' => 'admin.schedule', 'label' => 'Jadval', 'icon' => 'M3 5h18v16H3zM3 10h18M8 3v4M16 3v4'],
-            ['route' => 'ai.studio', 'label' => 'AI', 'icon' => 'M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z'],
-            ['route' => 'portal.index', 'label' => 'Portal', 'icon' => 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.5-6 8-6s8 2 8 6'],
-        ];
+        $role = $user?->role;
+        $bottomTabs = match ($role) {
+            'director', 'admin' => [
+                ['route' => 'admin.dashboard', 'label' => 'Bosh', 'icon' => 'M3 11l9-7 9 7v9H3z'],
+                ['route' => 'admin.billing', 'label' => 'Moliya', 'icon' => 'M3 6h18v12H3zM3 10h18M7 15h3'],
+                ['route' => 'admin.schedule', 'label' => 'Jadval', 'icon' => 'M3 5h18v16H3zM3 10h18M8 3v4M16 3v4'],
+                ['route' => 'admin.users', 'label' => 'Userlar', 'icon' => 'M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M8.5 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8'],
+                ['route' => 'ai.studio', 'label' => 'AI', 'icon' => 'M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z'],
+            ],
+            'teacher' => [
+                ['route' => 'teacher.attendance', 'label' => 'Davomat', 'icon' => 'M9 11l3 3L22 4'],
+                ['route' => 'teacher.gradebook', 'label' => 'Jurnal', 'icon' => 'M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 4.5A2.5 2.5 0 0 1 6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5z'],
+                ['route' => 'teacher.homework', 'label' => 'Vazifa', 'icon' => 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'],
+                ['route' => 'ai.studio', 'label' => 'AI', 'icon' => 'M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z'],
+            ],
+            'parent', 'student' => [
+                ['route' => 'portal.index', 'label' => 'Kundalik', 'icon' => 'M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 4.5A2.5 2.5 0 0 1 6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5z'],
+                ['route' => 'gamification.index', 'label' => 'Do\'kon', 'icon' => 'M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z'],
+                ['route' => 'mobile.designs', 'label' => 'Dizayn', 'icon' => 'M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z'],
+            ],
+            default => [
+                ['route' => 'landing', 'label' => 'Bosh', 'icon' => 'M3 11l9-7 9 7v9H3z'],
+                ['route' => 'mobile.designs', 'label' => 'Mobil UI', 'icon' => 'M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z'],
+                ['route' => 'login', 'label' => 'Kirish', 'icon' => 'M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3'],
+            ],
+        };
     @endphp
     @foreach($bottomTabs as $tab)
         @php $isAct = $curRoute === $tab['route']; @endphp

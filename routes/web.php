@@ -20,33 +20,33 @@ Route::post('/demo-request', [PublicController::class, 'storeDemoRequest'])->nam
 Route::get('/mobile-designs', [PublicController::class, 'mobileDesigns'])->name('mobile.designs');
 Route::get('/verify/certificate/{code}', [PublicController::class, 'verifyCertificate'])->name('verify.certificate');
 
-// Global Switchers & 1-Click Demo Auth
+// Global Switchers (Locale & Branch)
 Route::post('/locale', [PublicController::class, 'switchLocale'])->name('locale.switch');
-Route::post('/branch', [PublicController::class, 'switchBranch'])->name('branch.switch');
-Route::post('/demo-login', [PublicController::class, 'demoLogin'])->name('demo.login');
-Route::post('/demo/switch-role', [PublicController::class, 'switchRole'])->name('demo.switch-role');
+Route::post('/branch', [PublicController::class, 'switchBranch'])->middleware('auth')->name('branch.switch');
 
-// Redirect default Breeze /dashboard to role workspace
+// Redirect /dashboard strictly to authenticated user's own role home
 Route::get('/dashboard', function () {
     $role = auth()->user()?->role;
     return match ($role) {
+        'director', 'admin' => redirect()->route('admin.dashboard'),
         'teacher' => redirect()->route('teacher.attendance'),
-        'parent', 'student' => redirect()->route('portal.index'),
-        default => redirect()->route('admin.dashboard'),
+        default => redirect()->route('portal.index'),
     };
 })->middleware('auth')->name('dashboard');
 
 Route::middleware('auth')->group(function () {
-    // Offline Sync API
-    Route::post('/offline-sync', [PublicController::class, 'offlineSync'])->name('offline.sync');
+    // Offline Sync API (teachers & admins)
+    Route::post('/offline-sync', [PublicController::class, 'offlineSync'])
+        ->middleware('role:teacher,director,admin')
+        ->name('offline.sync');
 
     // Profile (Breeze)
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
-    // 1. DIRECTOR & ADMIN ENTERPRISE PANEL
-    Route::prefix('admin')->name('admin.')->group(function () {
+    // 1. DIRECTOR & ADMIN ENTERPRISE PANEL — STRICTLY director & admin ONLY!
+    Route::prefix('admin')->name('admin.')->middleware('role:director,admin')->group(function () {
         Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
         Route::get('/audit-logs', [AdminDashboardController::class, 'auditLogs'])->name('audit');
 
@@ -87,8 +87,8 @@ Route::middleware('auth')->group(function () {
         Route::post('/logistics/menu/{menu}', [HrLogisticsController::class, 'updateMenu'])->name('logistics.menu');
     });
 
-    // 2. TEACHER WORKSPACE
-    Route::prefix('teacher')->name('teacher.')->group(function () {
+    // 2. TEACHER WORKSPACE — STRICTLY teacher ONLY!
+    Route::prefix('teacher')->name('teacher.')->middleware('role:teacher')->group(function () {
         Route::get('/attendance', [TeacherController::class, 'attendance'])->name('attendance');
         Route::post('/attendance', [TeacherController::class, 'saveAttendance'])->name('attendance.save');
 
@@ -107,8 +107,8 @@ Route::middleware('auth')->group(function () {
         Route::post('/chat', [TeacherController::class, 'storeMessage'])->name('chat.store');
     });
 
-    // 3. AI STUDIO (5 MODULES)
-    Route::prefix('ai')->name('ai.')->group(function () {
+    // 3. AI STUDIO — teachers, directors & admins ONLY!
+    Route::prefix('ai')->name('ai.')->middleware('role:teacher,director,admin')->group(function () {
         Route::get('/', [AiStudioController::class, 'index'])->name('studio');
         Route::post('/test', [AiStudioController::class, 'generateTest'])->name('test');
         Route::post('/ktp', [AiStudioController::class, 'generateKtp'])->name('ktp');
@@ -118,8 +118,8 @@ Route::middleware('auth')->group(function () {
         Route::post('/smart-report', [AiStudioController::class, 'generateSmartReport'])->name('smart-report');
     });
 
-    // 4. PARENT & STUDENT PORTAL
-    Route::prefix('portal')->name('portal.')->group(function () {
+    // 4. PARENT & STUDENT PORTAL — STRICTLY parent & student ONLY!
+    Route::prefix('portal')->name('portal.')->middleware('role:parent,student')->group(function () {
         Route::get('/', [PortalController::class, 'index'])->name('index');
         Route::post('/turniket/{student}', [PortalController::class, 'simulateTurniket'])->name('turniket');
         Route::post('/certificate/{student}', [PortalController::class, 'issueCertificate'])->name('certificate.issue');
@@ -130,12 +130,12 @@ Route::middleware('auth')->group(function () {
         Route::post('/homework/{homework}/submit', [PortalController::class, 'submitHomework'])->name('homework.submit');
     });
 
-    // 5. GAMIFICATION
+    // 5. GAMIFICATION — students & parents view/redeem; teachers & admins award coins/badges
     Route::prefix('gamification')->name('gamification.')->group(function () {
         Route::get('/', [GamificationController::class, 'index'])->name('index');
-        Route::post('/redeem/{item}', [GamificationController::class, 'redeem'])->name('redeem');
-        Route::post('/award-coins', [GamificationController::class, 'awardCoins'])->name('award-coins');
-        Route::post('/award-badge', [GamificationController::class, 'awardBadge'])->name('award-badge');
+        Route::post('/redeem/{item}', [GamificationController::class, 'redeem'])->middleware('role:student,parent,director,admin')->name('redeem');
+        Route::post('/award-coins', [GamificationController::class, 'awardCoins'])->middleware('role:teacher,director,admin')->name('award-coins');
+        Route::post('/award-badge', [GamificationController::class, 'awardBadge'])->middleware('role:teacher,director,admin')->name('award-badge');
     });
 });
 

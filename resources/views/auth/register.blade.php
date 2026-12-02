@@ -12,7 +12,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="bg-canvas text-ink min-h-screen flex items-center justify-center p-4 py-8">
-<div class="w-full max-w-lg space-y-5" x-data="{ role: '{{ old('role', 'director') }}' }">
+<div class="w-full max-w-lg space-y-5" x-data="{ role: '{{ old('role', request('role', 'director')) }}' }">
     <div class="text-center">
         <a href="{{ route('landing') }}" class="inline-flex items-center gap-2.5">
             <div class="w-10 h-10 rounded-xl bg-indigoBrand flex items-center justify-center">

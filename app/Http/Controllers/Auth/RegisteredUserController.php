@@ -53,7 +53,7 @@ class RegisteredUserController extends Controller
             'phone' => $data['phone'],
             'role' => $data['role'],
             'branch_id' => $branchId,
-            'subject_specialty' => $data['role'] === 'teacher' ? ($data['subject_specialty'] ?: 'Umumiy fan') : null,
+            'subject_specialty' => $data['role'] === 'teacher' ? (($data['subject_specialty'] ?? null) ?: 'Umumiy fan') : null,
             'base_salary' => $data['role'] === 'teacher' ? 10000000 : ($data['role'] === 'admin' ? 13000000 : 0),
             'kpi_score' => $data['role'] === 'teacher' ? 90.0 : 0,
             'qr_token' => 'PS-' . strtoupper(substr($data['role'], 0, 3)) . '-' . strtoupper(Str::random(4)),

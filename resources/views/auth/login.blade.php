@@ -12,6 +12,16 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="bg-canvas text-ink min-h-screen flex items-center justify-center p-4">
+@php
+    $selectedRole = request('role');
+    $roleTabs = [
+        'director' => 'Direktor / Admin',
+        'teacher' => 'O\'qituvchi',
+        'parent' => 'Ota-ona',
+        'student' => 'O\'quvchi',
+    ];
+    $activeTab = array_key_exists((string)$selectedRole, $roleTabs) ? $selectedRole : null;
+@endphp
 <div class="w-full max-w-md space-y-5">
     <div class="text-center">
         <a href="{{ route('landing') }}" class="inline-flex items-center gap-2.5">
@@ -22,10 +32,26 @@
             </div>
             <span class="text-xl font-extrabold tracking-tight">Prime Scholar</span>
         </a>
-        <p class="text-sm text-ink-muted mt-1.5">Indigo Enterprise kabinetiga kirish</p>
+        <p class="text-sm text-ink-muted mt-1.5">Har bir foydalanuvchi faqat o'zi ro'yxatdan o'tgan kabinetga kiradi</p>
     </div>
 
     <div class="ps-card p-6 sm:p-7 shadow-indigo-card space-y-5">
+        <!-- Strict Role Portal Tabs -->
+        <div class="grid grid-cols-2 gap-1.5 bg-canvas p-1.5 rounded-2xl border border-line">
+            @foreach($roleTabs as $rk => $rl)
+                <a href="{{ route('login', ['role' => $rk]) }}"
+                   class="text-center py-2 px-2 rounded-xl text-xs font-bold transition {{ $activeTab === $rk ? 'bg-indigoBrand text-white shadow-sm' : 'text-ink-muted hover:text-ink' }}">
+                    {{ $rl }}
+                </a>
+            @endforeach
+        </div>
+
+        @if($activeTab)
+            <div class="px-3.5 py-2 rounded-xl bg-indigoBrand-soft text-indigoBrand-dark text-xs font-bold text-center">
+                Faqat «{{ $roleTabs[$activeTab] }}» sifatida ro'yxatdan o'tgan email bilan kiriladi
+            </div>
+        @endif
+
         @if(session('error'))
             <div role="alert" class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs font-semibold text-amberTone">
                 {{ session('error') }}
@@ -38,65 +64,34 @@
             </div>
         @endif
 
-        @php
-            $selectedRole = request('role', 'director');
-            $roleEmails = [
-                'director' => 'director@primescholar.uz',
-                'admin' => 'admin@primescholar.uz',
-                'teacher' => 'teacher@primescholar.uz',
-                'parent' => 'parent@primescholar.uz',
-                'student' => 'student@primescholar.uz',
-            ];
-            $roleLabels = [
-                'director' => 'Direktor / Admin',
-                'admin' => 'Ma\'muriyat (Admin)',
-                'teacher' => 'O\'qituvchi',
-                'parent' => 'Ota-ona',
-                'student' => 'O\'quvchi',
-            ];
-            $defaultEmail = $roleEmails[$selectedRole] ?? 'director@primescholar.uz';
-        @endphp
-
-        @if(request()->filled('role') && isset($roleLabels[$selectedRole]))
-            <div class="px-3.5 py-2 rounded-xl bg-indigoBrand-soft text-indigoBrand-dark text-xs font-bold text-center">
-                Tanlangan kabinet: {{ $roleLabels[$selectedRole] }}
-            </div>
-        @endif
-
         <form method="POST" action="{{ route('login') }}" class="space-y-4">
             @csrf
+            @if($activeTab)
+                <input type="hidden" name="login_role" value="{{ $activeTab }}">
+            @endif
+
             <div>
                 <label for="email" class="block text-xs font-bold text-ink mb-1">Email manzil</label>
-                <span id="email-hint" class="block text-[11px] text-ink-muted mb-1">Namuna: {{ $defaultEmail }}</span>
-                <input id="email" type="email" name="email" value="{{ old('email', $defaultEmail) }}" required autofocus autocomplete="email"
-                       aria-describedby="email-hint" data-error="login-email-err" class="ps-input">
+                <input id="email" type="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="email"
+                       placeholder="email@example.com" data-error="login-email-err" class="ps-input">
                 <div id="login-email-err" class="ps-error-msg"><span role="img" aria-label="Xato">❌</span> To'g'ri email manzil kiriting.</div>
             </div>
             <div>
                 <label for="password" class="block text-xs font-bold text-ink mb-1">Parol</label>
-                <input id="password" type="password" name="password" value="password" required autocomplete="current-password"
-                       data-error="login-pw-err" class="ps-input">
+                <input id="password" type="password" name="password" required autocomplete="current-password"
+                       placeholder="Parolingizni kiriting" data-error="login-pw-err" class="ps-input">
                 <div id="login-pw-err" class="ps-error-msg"><span role="img" aria-label="Xato">❌</span> Parolni kiriting.</div>
             </div>
-            <button type="submit" class="ps-btn-primary w-full py-3 text-sm">Kabinetga kirish</button>
+            <button type="submit" class="ps-btn-primary w-full py-3 text-sm">
+                {{ $activeTab ? $roleTabs[$activeTab] . ' kabinetiga kirish' : 'Kabinetga kirish' }}
+            </button>
         </form>
 
-        <div class="flex items-center justify-between text-xs">
-            <span class="text-ink-muted">Yangi foydalanuvchimisiz?</span>
-            <a href="{{ route('register') }}" class="font-extrabold text-indigoBrand hover:underline">Ro'yxatdan o'tish →</a>
-        </div>
-
-        <div class="pt-4 border-t border-line">
-            <div class="text-[11px] font-bold uppercase tracking-wider text-ink-muted text-center mb-2.5">Yoki 1 bosishda demo kirish (Parol: password)</div>
-            <div class="grid grid-cols-2 gap-2">
-                @foreach(['director' => 'Direktor', 'teacher' => 'O\'qituvchi', 'parent' => 'Ota-ona', 'student' => 'O\'quvchi'] as $rk => $rl)
-                    <form method="POST" action="{{ route('demo.login') }}">
-                        @csrf
-                        <input type="hidden" name="role" value="{{ $rk }}">
-                        <button type="submit" class="w-full ps-btn-secondary py-2 text-xs font-bold hover:border-indigoBrand">{{ $rl }} →</button>
-                    </form>
-                @endforeach
-            </div>
+        <div class="pt-4 border-t border-line flex items-center justify-between text-xs">
+            <span class="text-ink-muted">Hali hisobingiz yo'qmi?</span>
+            <a href="{{ route('register', $activeTab ? ['role' => $activeTab] : []) }}" class="font-extrabold text-indigoBrand hover:underline">
+                {{ $activeTab ? $roleTabs[$activeTab] . ' bo\'lib ro\'yxatdan o\'tish →' : 'Ro\'yxatdan o\'tish →' }}
+            </a>
         </div>
     </div>
 </div>
