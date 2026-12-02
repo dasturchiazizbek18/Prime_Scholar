@@ -27,8 +27,15 @@ class AuthenticatedSessionController extends Controller
         $request->authenticate();
 
         $request->session()->regenerate();
+        $request->session()->forget('url.intended');
 
-        return redirect()->intended(route('dashboard', absolute: false));
+        $role = Auth::user()?->role;
+
+        return match ($role) {
+            'director', 'admin' => redirect()->route('admin.dashboard'),
+            'teacher' => redirect()->route('teacher.attendance'),
+            default => redirect()->route('portal.index'),
+        };
     }
 
     /**

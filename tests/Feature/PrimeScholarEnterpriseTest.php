@@ -142,5 +142,18 @@ class PrimeScholarEnterpriseTest extends TestCase
 
         $res->assertRedirect(route('admin.dashboard'));
         $this->get('/admin/users')->assertOk()->assertSee('Yangi Direktor')->assertSee('yangi.direktor@primescholar.uz');
+
+        // Logout and login as director -> must go straight to /admin (not /portal)
+        $this->post('/logout');
+        $this->post('/login', [
+            'email' => 'director@primescholar.uz',
+            'password' => 'password',
+        ])->assertRedirect(route('admin.dashboard'));
+
+        $this->post('/logout');
+        $this->post('/login', [
+            'email' => 'admin@primescholar.uz',
+            'password' => 'password',
+        ])->assertRedirect(route('admin.dashboard'));
     }
 }
