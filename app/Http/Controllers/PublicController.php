@@ -144,19 +144,21 @@ class PublicController extends Controller
             'student' => 'student@primescholar.uz',
         ];
         $email = $emailMap[$role] ?? 'director@primescholar.uz';
-        $user = User::where('email', $email)->first() ?? User::first();
+        $user = User::where('email', $email)->first()
+            ?? User::where('role', $role)->first();
 
         if (!$user) {
-            return redirect()->route('login')->with('error', 'Foydalanuvchi topilmadi.');
+            return redirect()->route('login', ['role' => $role])
+                ->with('error', "Ushbu rol uchun demo foydalanuvchi bazada topilmadi. Email va parol bilan kiring yoki ro'yxatdan o'ting.");
         }
 
         Auth::login($user, true);
         AuditService::log('auth.demo_login', 'User', $user->id, null, ['role' => $user->role], $user->branch_id);
 
         return match ($user->role) {
+            'director', 'admin' => redirect()->route('admin.dashboard'),
             'teacher' => redirect()->route('teacher.attendance'),
-            'parent', 'student' => redirect()->route('portal.index'),
-            default => redirect()->route('admin.dashboard'),
+            default => redirect()->route('portal.index'),
         };
     }
 

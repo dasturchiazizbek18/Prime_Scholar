@@ -91,9 +91,9 @@
     </div>
     <p data-install-status role="status" class="text-xs font-semibold text-indigoBrand mt-2 min-h-[1rem]"></p>
 
-    <!-- 1-Click Live Portal Launcher -->
+    <!-- Role Login Cards (opens /login for selected role) -->
     <div class="mt-8 bg-white border border-line rounded-2xl p-4 sm:p-5 inline-block w-full max-w-[780px] shadow-soft-card">
-        <div class="text-xs font-bold uppercase tracking-wider text-ink-muted mb-3">Tizimni 1 bosishda jonli sinab ko'ring (Real MySQL baza bilan)</div>
+        <div class="text-xs font-bold uppercase tracking-wider text-ink-muted mb-3">Kabinet turini tanlang va tizimga kiring</div>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
             @foreach([
                 ['role' => 'director', 'title' => 'Direktor / Admin', 'sub' => 'Multi-branch · Billing · HR'],
@@ -101,14 +101,11 @@
                 ['role' => 'parent', 'title' => 'Ota-ona', 'sub' => 'Turniket · Bot · Spravka'],
                 ['role' => 'student', 'title' => 'O\'quvchi', 'sub' => 'ScholarCoins · Do\'kon'],
             ] as $p)
-                <form method="POST" action="{{ route('demo.login') }}">
-                    @csrf
-                    <input type="hidden" name="role" value="{{ $p['role'] }}">
-                    <button type="submit" class="w-full text-left p-3 rounded-xl border border-line bg-canvas hover:border-indigoBrand hover:bg-indigoBrand-soft/40 transition group">
-                        <div class="text-sm font-extrabold text-ink group-hover:text-indigoBrand">{{ $p['title'] }} →</div>
-                        <div class="text-[11px] text-ink-muted mt-0.5">{{ $p['sub'] }}</div>
-                    </button>
-                </form>
+                <a href="{{ route('login', ['role' => $p['role']]) }}"
+                   class="block w-full text-left p-3 rounded-xl border border-line bg-canvas hover:border-indigoBrand hover:bg-indigoBrand-soft/40 transition group">
+                    <div class="text-sm font-extrabold text-ink group-hover:text-indigoBrand">{{ $p['title'] }} →</div>
+                    <div class="text-[11px] text-ink-muted mt-0.5">{{ $p['sub'] }}</div>
+                </a>
             @endforeach
         </div>
     </div>

@@ -29,10 +29,15 @@ class PortalController extends Controller
             : (($user?->role === 'student') ? ($user->studentProfile ?? $students->first()) : $students->first());
 
         $studentId = $request->input('student_id', $defaultStudent?->id);
-        $student = Student::with([
+        $student = $studentId ? Student::with([
             'branch', 'schoolClass', 'busRoute', 'grades.subject', 'behaviorTags.teacher',
             'turniketLogs', 'certificates', 'clubs', 'badges', 'invoices',
-        ])->findOrFail($studentId);
+        ])->find($studentId) : null;
+
+        if (!$student) {
+            return redirect()->route('admin.dashboard')
+                ->with('error', "Hozircha o'quvchilar bazasi bo'sh. Avval Admin paneldan filial va o'quvchi qo'shing.");
+        }
 
         $homeworks = Homework::with(['subject', 'submissions' => fn($q) => $q->where('student_id', $student->id)])
             ->where('school_class_id', $student->school_class_id)
