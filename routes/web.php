@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\BillingController;
 use App\Http\Controllers\Admin\HrLogisticsController;
 use App\Http\Controllers\Admin\ScheduleController;
+use App\Http\Controllers\Admin\UserManagementController;
 use App\Http\Controllers\AiStudioController;
 use App\Http\Controllers\GamificationController;
 use App\Http\Controllers\PortalController;
@@ -48,6 +49,11 @@ Route::middleware('auth')->group(function () {
     Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
         Route::get('/audit-logs', [AdminDashboardController::class, 'auditLogs'])->name('audit');
+
+        Route::get('/users', [UserManagementController::class, 'index'])->name('users');
+        Route::post('/users', [UserManagementController::class, 'store'])->name('users.store');
+        Route::post('/users/{user}/role', [UserManagementController::class, 'updateRole'])->name('users.update-role');
+        Route::delete('/users/{user}', [UserManagementController::class, 'destroy'])->name('users.destroy');
 
         Route::get('/branches', [AcademicController::class, 'index'])->name('branches');
         Route::post('/branches', [AcademicController::class, 'storeBranch'])->name('branches.store');

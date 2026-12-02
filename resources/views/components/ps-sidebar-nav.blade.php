@@ -11,6 +11,7 @@
                 ['route' => 'admin.billing', 'label' => \App\Services\LocaleService::translate('nav.billing'), 'icon' => 'M3 6h18v12H3zM3 10h18M7 15h3'],
                 ['route' => 'admin.hr', 'label' => \App\Services\LocaleService::translate('nav.hr'), 'icon' => 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.5-6 8-6s8 2 8 6'],
                 ['route' => 'admin.logistics', 'label' => \App\Services\LocaleService::translate('nav.logistics'), 'icon' => 'M4 17h16M6 17V7h12v10M8 20v-3M16 20v-3M9 11h6'],
+                ['route' => 'admin.users', 'label' => \App\Services\LocaleService::translate('nav.users', 'Foydalanuvchilar'), 'icon' => 'M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M8.5 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M20 8v6M23 11h-6'],
                 ['route' => 'admin.audit', 'label' => \App\Services\LocaleService::translate('nav.audit'), 'icon' => 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z'],
             ],
         ],

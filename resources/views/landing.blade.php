@@ -51,6 +51,7 @@
                 <a href="{{ route('admin.dashboard') }}" class="ps-btn-primary text-sm px-4 py-2.5">Kabinetga kirish</a>
             @else
                 <a href="{{ route('login') }}" class="text-ink text-sm font-semibold px-3 py-2 hover:text-indigoBrand">@pst('login')</a>
+                <a href="{{ route('register') }}" class="text-indigoBrand text-sm font-bold px-3 py-2 hover:text-indigoBrand-dark">Ro'yxatdan o'tish</a>
                 <button type="button" data-open-dialog="demo-dialog" class="ps-btn-primary text-sm px-4 py-2.5">@pst('demo_btn')</button>
             @endauth
         </div>

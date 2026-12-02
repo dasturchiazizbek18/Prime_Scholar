@@ -40,6 +40,7 @@ class PrimeScholarEnterpriseTest extends TestCase
             '/admin/billing',
             '/admin/hr',
             '/admin/logistics',
+            '/admin/users',
             '/admin/audit-logs',
             '/teacher/attendance',
             '/teacher/gradebook',
@@ -124,5 +125,22 @@ class PrimeScholarEnterpriseTest extends TestCase
         $item = RewardItem::where('coin_cost', '<=', $student->fresh()->scholar_coins)->firstOrFail();
         $this->post("/gamification/redeem/{$item->id}", ['student_id' => $student->id])
             ->assertRedirect()->assertSessionHas('success');
+    }
+
+    public function test_registration_connects_directly_to_admin_panel(): void
+    {
+        $this->get('/register')->assertOk()->assertSee('Prime Scholar');
+
+        $res = $this->post('/register', [
+            'name' => 'Yangi Direktor',
+            'email' => 'yangi.direktor@primescholar.uz',
+            'phone' => '+998 90 999 11 22',
+            'role' => 'director',
+            'password' => 'Password123!',
+            'password_confirmation' => 'Password123!',
+        ]);
+
+        $res->assertRedirect(route('admin.dashboard'));
+        $this->get('/admin/users')->assertOk()->assertSee('Yangi Direktor')->assertSee('yangi.direktor@primescholar.uz');
     }
 }

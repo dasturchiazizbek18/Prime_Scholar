@@ -50,6 +50,11 @@
             <button type="submit" class="ps-btn-primary w-full py-3 text-sm">Kabinetga kirish</button>
         </form>
 
+        <div class="flex items-center justify-between text-xs">
+            <span class="text-ink-muted">Yangi foydalanuvchimisiz?</span>
+            <a href="{{ route('register') }}" class="font-extrabold text-indigoBrand hover:underline">Ro'yxatdan o'tish →</a>
+        </div>
+
         <div class="pt-4 border-t border-line">
             <div class="text-[11px] font-bold uppercase tracking-wider text-ink-muted text-center mb-2.5">Yoki 1 bosishda demo kirish (Parol: password)</div>
             <div class="grid grid-cols-2 gap-2">
