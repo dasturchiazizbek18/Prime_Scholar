@@ -31,7 +31,6 @@
             <button type="submit" class="ps-btn-secondary px-4 py-2 text-xs">Qidirish</button>
         </form>
         <div class="flex gap-2">
-            <a href="{{ route('register') }}" class="ps-btn-secondary px-4 py-2 text-xs">Ro'yxatdan o'tish sahifasi ↗</a>
             <button type="button" data-open-dialog="dlg-new-user" class="ps-btn-primary px-4 py-2 text-xs">+ Yangi foydalanuvchi</button>
         </div>
     </div>

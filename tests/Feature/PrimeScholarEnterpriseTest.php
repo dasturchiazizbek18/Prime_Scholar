@@ -154,4 +154,45 @@ class PrimeScholarEnterpriseTest extends TestCase
         ])->assertRedirect(route('teacher.attendance'));
         $this->assertAuthenticated();
     }
+
+    public function test_registration_works_on_fresh_empty_server_database_behind_https_proxy(): void
+    {
+        // Wipe seeded branches & students to simulate fresh unseeded Wasmer DB
+        \App\Models\Branch::query()->delete();
+
+        $this->withServerVariables(['HTTP_X_FORWARDED_PROTO' => 'https'])
+            ->get('/register')->assertOk();
+
+        // Register a director on empty DB
+        $this->post('/register', [
+            'name' => 'Server Direktor',
+            'email' => 'server.dir@primescholar.uz',
+            'role' => 'director',
+            'password' => 'secret123',
+            'password_confirmation' => 'secret123',
+        ])->assertRedirect(route('admin.dashboard'));
+        $this->get('/admin')->assertOk();
+        $this->post('/logout');
+
+        // Register a parent on DB with 0 students -> must render portal.empty (HTTP 200, no 404 or redirect loop)
+        $this->post('/register', [
+            'name' => 'Server Ota-ona',
+            'email' => 'server.parent@primescholar.uz',
+            'role' => 'parent',
+            'password' => 'secret123',
+            'password_confirmation' => 'secret123',
+        ])->assertRedirect(route('portal.index'));
+        $this->get('/portal')->assertOk()->assertSee('Hisobingiz muvaffaqiyatli yaratildi');
+        $this->post('/logout');
+
+        // Register a student on empty DB -> auto-creates student profile and renders /portal (HTTP 200)
+        $this->post('/register', [
+            'name' => 'Server Oquvchi',
+            'email' => 'server.student@primescholar.uz',
+            'role' => 'student',
+            'password' => 'secret123',
+            'password_confirmation' => 'secret123',
+        ])->assertRedirect(route('portal.index'));
+        $this->get('/portal')->assertOk()->assertSee('Server Oquvchi');
+    }
 }

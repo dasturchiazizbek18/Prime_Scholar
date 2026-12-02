@@ -15,14 +15,18 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rules;
 use Illuminate\View\View;
 
 class RegisteredUserController extends Controller
 {
     public function create(): View
     {
-        $branches = Branch::where('is_active', true)->orderBy('id')->get();
+        try {
+            $branches = Branch::where('is_active', true)->orderBy('id')->get();
+        } catch (\Throwable) {
+            $branches = collect();
+        }
+
         return view('auth.register', compact('branches'));
     }
 
@@ -31,14 +35,29 @@ class RegisteredUserController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:' . User::class],
-            'phone' => ['required', 'string', 'max:40'],
+            'phone' => ['nullable', 'string', 'max:40'],
             'role' => ['required', 'in:director,admin,teacher,parent,student'],
             'branch_id' => ['nullable', 'exists:branches,id'],
             'subject_specialty' => ['nullable', 'string', 'max:100'],
-            'password' => ['required', 'confirmed', Rules\Password::defaults()],
+            'password' => ['required', 'confirmed', 'min:6'],
         ]);
 
+        // Ensure at least one branch exists on a freshly deployed server database
         $branchId = $data['branch_id'] ?? Branch::first()?->id;
+        if (!$branchId) {
+            $defaultBranch = Branch::create([
+                'name' => 'Asosiy filial',
+                'code' => 'MAIN-01',
+                'city' => 'Toshkent',
+                'address' => 'Asosiy bino',
+                'director_name' => $data['name'],
+                'capacity' => 500,
+                'monthly_fee_default' => 2500000,
+                'is_active' => true,
+            ]);
+            $branchId = $defaultBranch->id;
+        }
+
         $colorMap = [
             'director' => '#3B3FD9',
             'admin' => '#2B2FB5',
@@ -50,7 +69,7 @@ class RegisteredUserController extends Controller
         $user = User::create([
             'name' => $data['name'],
             'email' => $data['email'],
-            'phone' => $data['phone'],
+            'phone' => $data['phone'] ?? null,
             'role' => $data['role'],
             'branch_id' => $branchId,
             'subject_specialty' => $data['role'] === 'teacher' ? (($data['subject_specialty'] ?? null) ?: 'Umumiy fan') : null,
@@ -61,8 +80,8 @@ class RegisteredUserController extends Controller
             'password' => Hash::make($data['password']),
         ]);
 
-        // If registering as a student, also link a Student record so Portal & Gamification work immediately
-        if ($user->role === 'student' && $branchId) {
+        // If registering as a student, also link a Student profile immediately
+        if ($user->role === 'student') {
             $defaultClass = SchoolClass::where('branch_id', $branchId)->first() ?? SchoolClass::first();
             $branch = Branch::find($branchId);
             Student::create([
@@ -70,10 +89,10 @@ class RegisteredUserController extends Controller
                 'school_class_id' => $defaultClass?->id,
                 'user_id' => $user->id,
                 'full_name' => $user->name,
-                'student_code' => 'PS-2026-' . str_pad((string) (Student::max('id') + 1), 4, '0', STR_PAD_LEFT),
+                'student_code' => 'PS-2026-' . str_pad((string) (Student::max('id') + 1), 4, '0', STR_PAD_LEFT) . '-' . strtoupper(Str::random(2)),
                 'parent_name' => 'Ota-ona',
                 'parent_phone' => $user->phone,
-                'monthly_tuition' => $branch?->monthly_fee_default ?? 2600000,
+                'monthly_tuition' => $branch?->monthly_fee_default ?? 2500000,
                 'discount_percent' => 0,
                 'scholar_coins' => 50,
                 'turniket_status' => 'in',
@@ -84,23 +103,27 @@ class RegisteredUserController extends Controller
 
         event(new Registered($user));
         Auth::login($user);
+        $request->session()->regenerate();
 
-        // Notify Director/Admin & log to Audit Log
-        InternalMessage::create([
-            'branch_id' => $branchId,
-            'sender_id' => $user->id,
-            'channel' => 'management',
-            'title' => "Yangi foydalanuvchi ro'yxatdan o'tdi ({$user->role})",
-            'body' => "{$user->name} ({$user->email}, {$user->phone}) tizimda {$user->role} sifatida ro'yxatdan o'tdi.",
-            'is_urgent' => false,
-        ]);
+        try {
+            InternalMessage::create([
+                'branch_id' => $branchId,
+                'sender_id' => $user->id,
+                'channel' => 'management',
+                'title' => "Yangi foydalanuvchi ro'yxatdan o'tdi ({$user->role})",
+                'body' => "{$user->name} ({$user->email}) tizimda {$user->role} sifatida ro'yxatdan o'tdi.",
+                'is_urgent' => false,
+            ]);
 
-        AuditService::log('auth.registered', 'User', $user->id, null, [
-            'name' => $user->name,
-            'email' => $user->email,
-            'role' => $user->role,
-            'branch_id' => $branchId,
-        ], $branchId);
+            AuditService::log('auth.registered', 'User', $user->id, null, [
+                'name' => $user->name,
+                'email' => $user->email,
+                'role' => $user->role,
+                'branch_id' => $branchId,
+            ], $branchId);
+        } catch (\Throwable) {
+            // Never block registration if logging fails
+        }
 
         return match ($user->role) {
             'director', 'admin' => redirect()->route('admin.dashboard')->with('success', "Xush kelibsiz, {$user->name}! Direktor/Admin kabineti tayyor."),

@@ -34,7 +34,7 @@
             </div>
         @endif
 
-        <form method="POST" action="{{ route('register') }}" class="space-y-4">
+        <form method="POST" action="/register" class="space-y-4">
             @csrf
 
             <div>
@@ -52,10 +52,9 @@
                     <div id="reg-email-err" class="ps-error-msg"><span role="img" aria-label="Xato">❌</span> To'g'ri email kiriting.</div>
                 </div>
                 <div>
-                    <label for="reg-phone" class="block text-xs font-bold text-ink mb-1">Telefon raqam *</label>
-                    <input id="reg-phone" type="tel" name="phone" value="{{ old('phone') }}" required autocomplete="tel"
-                           placeholder="+998 90 123 45 67" data-error="reg-phone-err" class="ps-input">
-                    <div id="reg-phone-err" class="ps-error-msg"><span role="img" aria-label="Xato">❌</span> Telefon raqamni kiriting.</div>
+                    <label for="reg-phone" class="block text-xs font-bold text-ink mb-1">Telefon raqam</label>
+                    <input id="reg-phone" type="tel" name="phone" value="{{ old('phone') }}" autocomplete="tel"
+                           placeholder="+998 90 123 45 67" class="ps-input">
                 </div>
             </div>
 
@@ -73,9 +72,13 @@
                 <div>
                     <label for="reg-branch" class="block text-xs font-bold text-ink mb-1">Filial</label>
                     <select id="reg-branch" name="branch_id" class="ps-input">
-                        @foreach($branches as $br)
-                            <option value="{{ $br->id }}" @selected(old('branch_id') == $br->id)>{{ $br->name }}</option>
-                        @endforeach
+                        @if($branches->isEmpty())
+                            <option value="">Asosiy filial (avtomatik)</option>
+                        @else
+                            @foreach($branches as $br)
+                                <option value="{{ $br->id }}" @selected(old('branch_id') == $br->id)>{{ $br->name }}</option>
+                            @endforeach
+                        @endif
                     </select>
                 </div>
             </div>
@@ -88,14 +91,14 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                    <label for="reg-pw" class="block text-xs font-bold text-ink mb-1">Parol (kamida 8 belgi) *</label>
-                    <input id="reg-pw" type="password" name="password" required minlength="8" autocomplete="new-password"
+                    <label for="reg-pw" class="block text-xs font-bold text-ink mb-1">Parol (kamida 6 belgi) *</label>
+                    <input id="reg-pw" type="password" name="password" required minlength="6" autocomplete="new-password"
                            data-error="reg-pw-err" class="ps-input">
-                    <div id="reg-pw-err" class="ps-error-msg"><span role="img" aria-label="Xato">❌</span> Kamida 8 ta belgi kiriting.</div>
+                    <div id="reg-pw-err" class="ps-error-msg"><span role="img" aria-label="Xato">❌</span> Kamida 6 ta belgi kiriting.</div>
                 </div>
                 <div>
                     <label for="reg-pw2" class="block text-xs font-bold text-ink mb-1">Parolni tasdiqlang *</label>
-                    <input id="reg-pw2" type="password" name="password_confirmation" required minlength="8" autocomplete="new-password"
+                    <input id="reg-pw2" type="password" name="password_confirmation" required minlength="6" autocomplete="new-password"
                            data-error="reg-pw2-err" class="ps-input">
                     <div id="reg-pw2-err" class="ps-error-msg"><span role="img" aria-label="Xato">❌</span> Parolni qayta kiriting.</div>
                 </div>

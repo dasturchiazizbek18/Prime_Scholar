@@ -35,8 +35,7 @@ class PortalController extends Controller
         ])->find($studentId) : null;
 
         if (!$student) {
-            return redirect()->route('admin.dashboard')
-                ->with('error', "Hozircha o'quvchilar bazasi bo'sh. Avval Admin paneldan filial va o'quvchi qo'shing.");
+            return view('portal.empty');
         }
 
         $homeworks = Homework::with(['subject', 'submissions' => fn($q) => $q->where('student_id', $student->id)])
